@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String     @id @default(uuid())
+  name             String?
+  email            String     @unique
+  password         String
+  role             String     @default("USER")
+  subscriptionTier String     @default("FREE")
+  remindersSent    Int        @default(0)
+  lastResetDate    DateTime   @default(now())
+  whatsappNumber   String?
+  telegramChatId   String?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  reminders        Reminder[]
+}
+
+model Reminder {
+  id          String   @id @default(uuid())
+  title       String
+  message     String
+  scheduledAt DateTime
+  channels    String   @default("[]")
+  status      String   @default("PENDING")
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([scheduledAt])
+  @@index([userId])
+  @@index([status])
+}
+
+model SystemSetting {
+  id    String @id @default(uuid())
+  key   String @unique
+  value String
+}
